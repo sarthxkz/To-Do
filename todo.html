@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern To-Do List</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50">
+    <div id="app" class="p-4 sm:p-8">
+        <div class="max-w-4xl mx-auto">
+            <div class="bg-white rounded-3xl shadow-2xl overflow-hidden">
+                <!-- Header -->
+                <div class="bg-gradient-to-r from-purple-600 to-blue-600 p-8 text-white">
+                    <div class="flex items-center justify-between mb-2">
+                        <h1 class="text-4xl font-bold">My Tasks</h1>
+                        <button onclick="toggleLanguageModal()" class="bg-white bg-opacity-20 hover:bg-opacity-30 px-4 py-2 rounded-xl transition-all flex items-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="2" y1="12" x2="22" y2="12"></line>
+                                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                            </svg>
+                            Manage Languages
+                        </button>
+                    </div>
+                    <p class="text-purple-100">Stay organized, stay productive</p>
+                </div>
+
+                <!-- Language Filter Bar -->
+                <div class="p-6 border-b border-gray-100 bg-gradient-to-r from-purple-50 to-blue-50">
+                    <div class="flex items-center gap-2 mb-2">
+                        <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="2" y1="12" x2="22" y2="12"></line>
+                            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                        </svg>
+                        <span class="text-sm font-medium text-gray-600">Filter by Language:</span>
+                    </div>
+                    <div id="languageFilters" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <!-- Input Section -->
+                <div class="p-6 border-b border-gray-100">
+                    <div class="flex gap-2 mb-3">
+                        <select id="languageSelect" class="px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-purple-500 focus:outline-none transition-colors bg-white">
+                        </select>
+                        <input type="text" id="taskInput" placeholder="What needs to be done?" class="flex-1 px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-purple-500 focus:outline-none transition-colors text-lg">
+                        <button onclick="toggleReminderInput()" id="reminderBtn" class="px-4 py-3 rounded-xl transition-all duration-200 flex items-center gap-2 bg-gray-100 text-gray-600 hover:bg-gray-200">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                            </svg>
+                        </button>
+                        <button onclick="addTodo()" class="bg-gradient-to-r from-purple-600 to-blue-600 text-white px-6 py-3 rounded-xl hover:shadow-lg transition-all duration-200 flex items-center gap-2 font-medium">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                            Add
+                        </button>
+                    </div>
+                    
+                    <div id="reminderInput" class="hidden">
+                        <div class="flex gap-2 items-center mt-3 p-3 bg-purple-50 rounded-xl fade-in">
+                            <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12 6 12 12 16 14"></polyline>
+                            </svg>
+                            <input type="datetime-local" id="reminderDateTime" class="flex-1 px-3 py-2 border-2 border-purple-200 rounded-lg focus:border-purple-500 focus:outline-none">
+                            <button onclick="clearReminder()" class="text-gray-500 hover:text-red-500 transition-colors">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                                    <line x1="18" y1="2" x2="6" y2="14"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter Tabs -->
+                <div class="flex gap-2 p-6 pb-4 border-b border-gray-100">
+                    <button onclick="setFilter('all')" class="filter-btn px-4 py-2 rounded-lg font-medium transition-all bg-purple-600 text-white shadow-md" data-filter="all">All</button>
+                    <button onclick="setFilter('active')" class="filter-btn px-4 py-2 rounded-lg font-medium transition-all bg-gray-100 text-gray-600 hover:bg-gray-200" data-filter="active">Active</button>
+                    <button onclick="setFilter('completed')" class="filter-btn px-4 py-2 rounded-lg font-medium transition-all bg-gray-100 text-gray-600 hover:bg-gray-200" data-filter="completed">Completed</button>
+                </div>
+
+                <!-- Todo List -->
+                <div class="p-6">
+                    <div id="todoList"></div>
+                </div>
+
+                <!-- Stats Footer -->
+                <div id="statsFooter" class="bg-gray-50 px-6 py-4 text-center text-gray-600 hidden">
+                    <p class="text-sm" id="statsText"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Language Management Modal -->
+    <div id="languageModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-2xl font-bold text-gray-800">Manage Languages</h2>
+                <button onclick="toggleLanguageModal()" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="mb-4">
+                <div class="flex gap-2 mb-4">
+                    <input type="text" id="newLanguageInput" placeholder="Add new language..." class="flex-1 px-4 py-2 border-2 border-gray-200 rounded-lg focus:border-purple-500 focus:outline-none">
+                    <button onclick="addLanguage()" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div id="languageList" class="space-y-2 max-h-64 overflow-y-auto"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let todos = [];
+        let currentFilter = 'all';
+        let selectedLanguage = 'all';
+        let languages = ['English', 'Spanish', 'French', 'German', 'Japanese', 'Chinese', 'Hindi', 'Arabic'];
+        let currentLanguage = 'English';
+        let showReminderInput = false;
+
+        // Load data from localStorage
+        function loadData() {
+            const data = localStorage.getItem('todos-data-v2');
+            if (data) {
+                const parsed = JSON.parse(data);
+                todos = parsed.todos || [];
+                languages = parsed.languages || languages;
+            }
+            checkReminders();
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('todos-data-v2', JSON.stringify({
+                todos: todos,
+                languages: languages
+            }));
+        }
+
+        // Request notification permission
+        function requestNotificationPermission() {
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission();
+            }
+        }
+
+        // Check reminders
+        function checkReminders() {
+            const now = new Date();
+            todos.forEach(todo => {
+                if (todo.reminder && !todo.reminderShown && !todo.completed) {
+                    const reminderTime = new Date(todo.reminder);
+                    if (now >= reminderTime) {
+                        if (Notification.permission === 'granted') {
+                            new Notification('Task Reminder', {
+                                body: `[${todo.language}] ${todo.text}`,
+                                icon: '🔔'
+                            });
+                        } else {
+                            alert(`Reminder [${todo.language}]: ${todo.text}`);
+                        }
+                        todo.reminderShown = true;
+                        saveData();
+                        render();
+                    }
+                }
+            });
+        }
+
+        // Add todo
+        function addTodo() {
+            const input = document.getElementById('taskInput');
+            const reminderDateTime = document.getElementById('reminderDateTime').value;
+            
+            if (input.value.trim()) {
+                requestNotificationPermission();
+                todos.push({
+                    id: Date.now(),
+                    text: input.value.trim(),
+                    completed: false,
+                    createdAt: new Date().toISOString(),
+                    reminder: reminderDateTime || null,
+                    reminderShown: false,
+                    language: currentLanguage
+                });
+                input.value = '';
+                document.getElementById('reminderDateTime').value = '';
+                showReminderInput = false;
+                saveData();
+                render();
+            }
+        }
+
+        // Toggle todo
+        function toggleTodo(id) {
+            const todo = todos.find(t => t.id === id);
+            if (todo) {
+                todo.completed = !todo.completed;
+                saveData();
+                render();
+            }
+        }
+
+        // Delete todo
+        function deleteTodo(id) {
+            todos = todos.filter(t => t.id !== id);
+            saveData();
+            render();
+        }
+
+        // Remove reminder
+        function removeReminder(id) {
+            const todo = todos.find(t => t.id === id);
+            if (todo) {
+                todo.reminder = null;
+                todo.reminderShown = false;
+                saveData();
+                render();
+            }
+        }
+
+        // Set filter
+        function setFilter(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.filter === filter) {
+                    btn.className = 'filter-btn px-4 py-2 rounded-lg font-medium transition-all bg-purple-600 text-white shadow-md';
+                } else {
+                    btn.className = 'filter-btn px-4 py-2 rounded-lg font-medium transition-all bg-gray-100 text-gray-600 hover:bg-gray-200';
+                }
+            });
+            render();
+        }
+
+        // Set language filter
+        function setLanguageFilter(lang) {
+            selectedLanguage = lang;
+            render();
+        }
+
+        // Toggle reminder input
+        function toggleReminderInput() {
+            showReminderInput = !showReminderInput;
+            const input = document.getElementById('reminderInput');
+            const btn = document.getElementById('reminderBtn');
+            
+            if (showReminderInput) {
+                input.classList.remove('hidden');
+                btn.className = 'px-4 py-3 rounded-xl transition-all duration-200 flex items-center gap-2 bg-purple-100 text-purple-600';
+                document.getElementById('reminderDateTime').min = new Date().toISOString().slice(0, 16);
+            } else {
+                input.classList.add('hidden');
+                btn.className = 'px-4 py-3 rounded-xl transition-all duration-200 flex items-center gap-2 bg-gray-100 text-gray-600 hover:bg-gray-200';
+            }
+        }
+
+        // Clear reminder
+        function clearReminder() {
+            document.getElementById('reminderDateTime').value = '';
+            showReminderInput = false;
+            toggleReminderInput();
+        }
+
+        // Toggle language modal
+        function toggleLanguageModal() {
+            const modal = document.getElementById('languageModal');
+            modal.classList.toggle('hidden');
+            renderLanguageList();
+        }
+
+        // Add language
+        function addLanguage() {
+            const input = document.getElementById('newLanguageInput');
+            const newLang = input.value.trim();
+            
+            if (newLang && !languages.includes(newLang)) {
+                languages.push(newLang);
+                input.value = '';
+                saveData();
+                render();
+                renderLanguageList();
+            }
+        }
+
+        // Remove language
+        function removeLanguage(lang) {
+            if (languages.length > 1) {
+                languages = languages.filter(l => l !== lang);
+                if (currentLanguage === lang) {
+                    currentLanguage = languages[0];
+                }
+                if (selectedLanguage === lang) {
+                    selectedLanguage = 'all';
+                }
+                saveData();
+                render();
+                renderLanguageList();
+            }
+        }
+
+        // Format reminder time
+        function formatReminderTime(dateTime) {
+            if (!dateTime) return '';
+            const date = new Date(dateTime);
+            const now = new Date();
+            const isToday = date.toDateString() === now.toDateString();
+            const isTomorrow = date.toDateString() === new Date(now.getTime() + 86400000).toDateString();
+            
+            const timeStr = date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+            
+            if (isToday) return `Today at ${timeStr}`;
+            if (isTomorrow) return `Tomorrow at ${timeStr}`;
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ` at ${timeStr}`;
+        }
+
+        // Get language color
+        function getLanguageColor(language) {
+            const colors = {
+                'English': 'bg-blue-100 text-blue-700',
+                'Spanish': 'bg-red-100 text-red-700',
+                'French': 'bg-purple-100 text-purple-700',
+                'German': 'bg-gray-100 text-gray-700',
+                'Japanese': 'bg-pink-100 text-pink-700',
+                'Chinese': 'bg-yellow-100 text-yellow-700',
+                'Hindi': 'bg-orange-100 text-orange-700',
+                'Arabic': 'bg-green-100 text-green-700'
+            };
+            return colors[language] || 'bg-indigo-100 text-indigo-700';
+        }
+
+        // Render language list in modal
+        function renderLanguageList() {
+            const list = document.getElementById('languageList');
+            list.innerHTML = languages.map(lang => `
+                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                    <span class="font-medium text-gray-700">${lang}</span>
+                    <button onclick="removeLanguage('${lang}')" class="text-gray-400 hover:text-red-500 transition-colors" ${languages.length === 1 ? 'disabled' : ''}>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        </svg>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // Render
+        function render() {
+            // Update language select
+            const select = document.getElementById('languageSelect');
+            select.innerHTML = languages.map(lang => 
+                `<option value="${lang}" ${lang === currentLanguage ? 'selected' : ''}>${lang}</option>`
+            ).join('');
+            select.onchange = (e) => { currentLanguage = e.target.value; };
+
+            // Get language stats
+            const languageStats = {};
+            todos.forEach(todo => {
+                if (!languageStats[todo.language]) {
+                    languageStats[todo.language] = { total: 0, active: 0 };
+                }
+                languageStats[todo.language].total++;
+                if (!todo.completed) languageStats[todo.language].active++;
+            });
+
+            // Render language filters
+            const filters = document.getElementById('languageFilters');
+            filters.innerHTML = `
+                <button onclick="setLanguageFilter('all')" class="px-4 py-2 rounded-lg font-medium transition-all ${selectedLanguage === 'all' ? 'bg-purple-600 text-white shadow-md' : 'bg-white text-gray-600 hover:bg-gray-50'}">
+                    All (${todos.length})
+                </button>
+                ${languages.map(lang => `
+                    <button onclick="setLanguageFilter('${lang}')" class="px-4 py-2 rounded-lg font-medium transition-all ${selectedLanguage === lang ? 'bg-purple-600 text-white shadow-md' : 'bg-white text-gray-600 hover:bg-gray-50'}">
+                        ${lang} ${languageStats[lang] ? `(${languageStats[lang].active}/${languageStats[lang].total})` : '(0/0)'}
+                    </button>
+                `).join('')}
+            `;
+
+            // Filter todos
+            const filteredTodos = todos.filter(todo => {
+                const matchesStatus = 
+                    currentFilter === 'all' ? true :
+                    currentFilter === 'active' ? !todo.completed :
+                    todo.completed;
+                
+                const matchesLanguage = selectedLanguage === 'all' || todo.language === selectedLanguage;
+                
+                return matchesStatus && matchesLanguage;
+            });
+
+            // Render todos
+            const list = document.getElementById('todoList');
+            if (filteredTodos.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-12">
+                        <div class="text-gray-300 mb-4">
+                            <svg class="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="10"></circle>
+                            </svg>
+                        </div>
+                        <p class="text-gray-400 text-lg">
+                            ${selectedLanguage !== 'all' ? `No ${selectedLanguage} tasks ${currentFilter !== 'all' ? currentFilter : ''}` :
+                              currentFilter === 'completed' ? 'No completed tasks yet' : 
+                              currentFilter === 'active' ? 'No active tasks' : 
+                              'No tasks yet. Add one above!'}
+                        </p>
+                    </div>
+                `;
+            } else {
+                list.innerHTML = filteredTodos.map(todo => `
+                    <div class="group flex items-start gap-3 p-4 rounded-xl transition-all duration-200 mb-2 ${
+                        todo.completed ? 'bg-gray-50' : 'bg-white hover:bg-purple-50 border-2 border-gray-100 hover:border-purple-200'
+                    }">
+                        <button onclick="toggleTodo(${todo.id})" class="flex-shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all mt-0.5 ${
+                            todo.completed ? 'bg-purple-600 border-purple-600' : 'border-gray-300 hover:border-purple-600'
+                        }">
+                            ${todo.completed ? '<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+                        </button>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="text-xs px-2 py-0.5 rounded-full font-medium ${getLanguageColor(todo.language)}">
+                                    ${todo.language}
+                                </span>
+                            </div>
+                            <span class="block text-lg transition-all ${todo.completed ? 'text-gray-400 line-through' : 'text-gray-800'}">
+                                ${todo.text}
+                            </span>
+                            ${todo.reminder && !todo.completed ? `
+                                <div class="flex items-center gap-2 mt-2">
+                                    <div class="flex items-center gap-1.5 text-sm text-purple-600 bg-purple-50 px-2.5 py-1 rounded-lg">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                                        </svg>
+                                        <span>${formatReminderTime(todo.reminder)}</span>
+                                    </div>
+                                    <button onclick="removeReminder(${todo.id})" class="text-gray-400 hover:text-red-500 transition-colors">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                                            <line x1="18" y1="2" x2="6" y2="14"></line>
+                                        </svg>
+                                    </button>
+                                </div>
+                            ` : ''}
+                        </div>
+                        <button onclick="deleteTodo(${todo.id})" class="flex-shrink-0 text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                            </svg>
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            // Update stats
+            const activeCount = todos.filter(t => !t.completed).length;
+            const completedCount = todos.filter(t => t.completed).length;
+            const statsFooter = document.getElementById('statsFooter');
+            const statsText = document.getElementById('statsText');
+            
+            if (todos.length > 0) {
+                statsFooter.classList.remove('hidden');
+                statsText.textContent = `${activeCount} active task${activeCount !== 1 ? 's' : ''} • ${completedCount} completed`;
+            } else {
+                statsFooter.classList.add('hidden');
+            }
+        }
+
+        // Enter key support
+        document.getElementById('taskInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addTodo();
+        });
+
+        document.getElementById('newLanguageInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addLanguage();
+        });
+
+        // Initialize
+        loadData();
+        render();
+
+        // Check reminders every 30 seconds
+        setInterval(checkReminders, 30000);
+    </script>
+</body>
+</html>
